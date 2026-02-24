@@ -1,4 +1,5 @@
-import { Detail, ActionPanel, Action } from "@raycast/api";
+import { useEffect } from "react";
+import { Detail, ActionPanel, Action, showToast, Toast } from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { fetchBoxScores } from "./api";
 import { BoxScoreTeam } from "./types";
@@ -9,10 +10,26 @@ interface GameDetailProps {
 }
 
 export function GameDetail({ gameId, date }: GameDetailProps) {
-  const { data: boxScores, isLoading } = useCachedPromise((d: string) => fetchBoxScores(d), [date]);
+  const { data: boxScores, isLoading, error } = useCachedPromise((d: string) => fetchBoxScores(d), [date]);
+
+  useEffect(() => {
+    if (error) {
+      showToast({
+        style: Toast.Style.Failure,
+        title: "Failed to load box score",
+        message: error.message,
+      });
+    }
+  }, [error]);
 
   const boxScore = boxScores?.find((bs) => bs.id === gameId);
-  const markdown = boxScore ? buildBoxScoreMarkdown(boxScore) : "Loading...";
+  const markdown = error
+    ? "Failed to load box score data."
+    : isLoading
+      ? "Loading..."
+      : boxScore
+        ? buildBoxScoreMarkdown(boxScore)
+        : "Box score not available for this game.";
 
   return (
     <Detail
@@ -61,7 +78,8 @@ function buildTeamTable(team: BoxScoreTeam): string {
     .sort((a, b) => b.pts - a.pts);
 
   for (const p of players) {
-    const name = `${p.player.first_name[0]}. ${p.player.last_name}`;
+    const initial = p.player.first_name ? p.player.first_name[0] : "?";
+    const name = `${initial}. ${p.player.last_name}`;
     const fg = `${p.fgm}-${p.fga}`;
     const fg3 = `${p.fg3m}-${p.fg3a}`;
     const pm = p.plus_minus > 0 ? `+${p.plus_minus}` : `${p.plus_minus}`;
