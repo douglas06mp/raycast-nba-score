@@ -1,14 +1,28 @@
 import { useState, useEffect } from "react";
-import { List, Icon, ActionPanel, Action, showToast, Toast } from "@raycast/api";
+import {
+  List,
+  Icon,
+  ActionPanel,
+  Action,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import { useCachedPromise } from "@raycast/utils";
 import { fetchGames } from "./api";
 import { Game, GameStatus } from "./types";
-import { getDateOptions, getGameStatus, getGameTitle, getSectionTitle } from "./utils";
+import {
+  getDateOptions,
+  getGameStatus,
+  getGameTitle,
+  getSectionTitle,
+} from "./utils";
 import { GameDetail } from "./game-detail";
 
 export default function Command() {
   const dateOptions = getDateOptions();
-  const [selectedDate, setSelectedDate] = useState<string>(dateOptions[0].value);
+  const [selectedDate, setSelectedDate] = useState<string>(
+    dateOptions[0].value,
+  );
 
   const {
     data: games,
@@ -35,9 +49,17 @@ export default function Command() {
     <List
       isLoading={isLoading}
       searchBarAccessory={
-        <List.Dropdown tooltip="Select Date" onChange={setSelectedDate} value={selectedDate}>
+        <List.Dropdown
+          tooltip="Select Date"
+          onChange={setSelectedDate}
+          value={selectedDate}
+        >
           {dateOptions.map((opt) => (
-            <List.Dropdown.Item key={opt.value} title={opt.title} value={opt.value} />
+            <List.Dropdown.Item
+              key={opt.value}
+              title={opt.title}
+              value={opt.value}
+            />
           ))}
         </List.Dropdown>
       }
@@ -50,7 +72,6 @@ export default function Command() {
                 key={game.id}
                 game={game}
                 status={status}
-                selectedDate={selectedDate}
                 revalidate={revalidate}
               />
             ))}
@@ -59,14 +80,22 @@ export default function Command() {
       )}
 
       {!isLoading && (games ?? []).length === 0 && (
-        <List.EmptyView icon={Icon.Calendar} title="No Games" description="No games scheduled for this date." />
+        <List.EmptyView
+          icon={Icon.Calendar}
+          title="No Games"
+          description="No games scheduled for this date."
+        />
       )}
     </List>
   );
 }
 
 function groupGamesByStatus(games: Game[]): Record<GameStatus, Game[]> {
-  const groups: Record<GameStatus, Game[]> = { live: [], final: [], scheduled: [] };
+  const groups: Record<GameStatus, Game[]> = {
+    live: [],
+    final: [],
+    scheduled: [],
+  };
   for (const game of games) {
     const status = getGameStatus(game.status, game.period);
     groups[status].push(game);
@@ -77,12 +106,10 @@ function groupGamesByStatus(games: Game[]): Record<GameStatus, Game[]> {
 function GameListItem({
   game,
   status,
-  selectedDate,
   revalidate,
 }: {
   game: Game;
   status: GameStatus;
-  selectedDate: string;
   revalidate: () => void;
 }) {
   const title = getGameTitle(
@@ -101,12 +128,12 @@ function GameListItem({
       actions={
         <ActionPanel>
           <Action.Push
-            title="View Box Score"
+            title="View Game Details"
             icon={Icon.List}
-            target={<GameDetail gameId={game.id} date={selectedDate} />}
+            target={<GameDetail game={game} />}
           />
           <Action.OpenInBrowser
-            title="View on NBA.com"
+            title="View on Nba.com"
             url="https://www.nba.com/games"
             shortcut={{ modifiers: ["cmd"], key: "o" }}
           />
