@@ -15,6 +15,7 @@ import {
   getGameStatus,
   getGameTitle,
   getSectionTitle,
+  formatGameSubtitle,
 } from "./utils";
 import { GameDetail } from "./game-detail";
 
@@ -123,7 +124,7 @@ function GameListItem({
   return (
     <List.Item
       title={title}
-      subtitle={game.status}
+      subtitle={formatGameSubtitle(game.status, status)}
       icon={Icon.Trophy}
       actions={
         <ActionPanel>

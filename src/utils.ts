@@ -58,6 +58,26 @@ export function getGameTitle(
   return `${visitorAbbr} ${visitorScore} - ${homeAbbr} ${homeScore}`;
 }
 
+export function formatGameSubtitle(
+  status: string,
+  gameStatus: GameStatus,
+): string {
+  if (gameStatus === "scheduled") {
+    const date = new Date(status);
+    if (!isNaN(date.getTime())) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      let hours = date.getHours();
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12 || 12;
+      return `${year}-${month}-${day} ${hours}:${minutes} ${ampm}`;
+    }
+  }
+  return status;
+}
+
 export function getSectionTitle(status: GameStatus): string {
   switch (status) {
     case "live":
