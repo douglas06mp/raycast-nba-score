@@ -6,6 +6,14 @@ export function getGameStatus(status: string, period: number): GameStatus {
   return "scheduled";
 }
 
+function getEasternDate(): Date {
+  const now = new Date();
+  const eastern = new Date(
+    now.toLocaleString("en-US", { timeZone: "America/New_York" }),
+  );
+  return eastern;
+}
+
 export function formatDate(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -15,7 +23,7 @@ export function formatDate(date: Date): string {
 
 export function getDateOptions(): { title: string; value: string }[] {
   const options: { title: string; value: string }[] = [];
-  const today = new Date();
+  const today = getEasternDate();
 
   for (let i = 0; i < 7; i++) {
     const date = new Date(today);
