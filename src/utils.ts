@@ -26,7 +26,11 @@ export function getDateOptions(): { title: string; value: string }[] {
         ? "Today"
         : i === 1
           ? "Yesterday"
-          : date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+          : date.toLocaleDateString("en-US", {
+              weekday: "short",
+              month: "short",
+              day: "numeric",
+            });
     options.push({ title, value: dateStr });
   }
 

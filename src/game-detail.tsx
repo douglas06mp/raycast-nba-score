@@ -10,7 +10,11 @@ interface GameDetailProps {
 }
 
 export function GameDetail({ gameId, date }: GameDetailProps) {
-  const { data: boxScores, isLoading, error } = useCachedPromise((d: string) => fetchBoxScores(d), [date]);
+  const {
+    data: boxScores,
+    isLoading,
+    error,
+  } = useCachedPromise((d: string) => fetchBoxScores(d), [date]);
 
   useEffect(() => {
     if (error) {
@@ -37,7 +41,10 @@ export function GameDetail({ gameId, date }: GameDetailProps) {
       markdown={markdown}
       actions={
         <ActionPanel>
-          <Action.OpenInBrowser title="View on NBA.com" url="https://www.nba.com/games" />
+          <Action.OpenInBrowser
+            title="View on NBA.com"
+            url="https://www.nba.com/games"
+          />
         </ActionPanel>
       }
     />
@@ -71,7 +78,9 @@ function buildTeamTable(team: BoxScoreTeam): string {
   lines.push(`## ${team.full_name}`);
   lines.push("");
   lines.push("| Player | MIN | PTS | REB | AST | STL | BLK | FG | 3PT | +/- |");
-  lines.push("|--------|-----|-----|-----|-----|-----|-----|-----|-----|-----|");
+  lines.push(
+    "|--------|-----|-----|-----|-----|-----|-----|-----|-----|-----|",
+  );
 
   const players = team.players
     .filter((p) => p.min && p.min !== "00" && p.min !== "")
@@ -100,7 +109,17 @@ function buildTeamTable(team: BoxScoreTeam): string {
       fg3m: acc.fg3m + p.fg3m,
       fg3a: acc.fg3a + p.fg3a,
     }),
-    { pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, fgm: 0, fga: 0, fg3m: 0, fg3a: 0 },
+    {
+      pts: 0,
+      reb: 0,
+      ast: 0,
+      stl: 0,
+      blk: 0,
+      fgm: 0,
+      fga: 0,
+      fg3m: 0,
+      fg3a: 0,
+    },
   );
 
   lines.push(

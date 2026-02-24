@@ -8,7 +8,10 @@ interface Preferences {
   apiKey: string;
 }
 
-async function apiFetch<T>(path: string, params?: Record<string, string>): Promise<T> {
+async function apiFetch<T>(
+  path: string,
+  params?: Record<string, string>,
+): Promise<T> {
   const { apiKey } = getPreferenceValues<Preferences>();
 
   const response = await got(`${BASE_URL}${path}`, {
@@ -20,7 +23,9 @@ async function apiFetch<T>(path: string, params?: Record<string, string>): Promi
 }
 
 export async function fetchGames(date: string): Promise<Game[]> {
-  const result = await apiFetch<{ data: Game[] }>("/games", { "dates[]": date });
+  const result = await apiFetch<{ data: Game[] }>("/games", {
+    "dates[]": date,
+  });
   return result.data;
 }
 
