@@ -1,5 +1,6 @@
 import { Detail, ActionPanel, Action } from "@raycast/api";
 import { Game } from "./types";
+import { getGameStatus, formatGameSubtitle } from "./utils";
 
 interface GameDetailProps {
   game: Game;
@@ -30,7 +31,8 @@ function buildGameMarkdown(game: Game): string {
     `# ${visitor.full_name} ${game.visitor_team_score} — ${home.full_name} ${game.home_team_score}`,
   );
   lines.push("");
-  lines.push(`**Status:** ${game.status}`);
+  const gameStatus = getGameStatus(game.status, game.period);
+  lines.push(`**Status:** ${formatGameSubtitle(game.status, gameStatus)}`);
   if (game.postseason) {
     lines.push("**Postseason**");
   }
