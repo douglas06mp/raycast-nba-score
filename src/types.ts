@@ -27,11 +27,15 @@ export interface Game {
   home_q3: number | null;
   home_q4: number | null;
   home_ot1: number | null;
+  home_ot2: number | null;
+  home_ot3: number | null;
   visitor_q1: number | null;
   visitor_q2: number | null;
   visitor_q3: number | null;
   visitor_q4: number | null;
   visitor_ot1: number | null;
+  visitor_ot2: number | null;
+  visitor_ot3: number | null;
 }
 
 export type GameStatus = "live" | "final" | "scheduled";

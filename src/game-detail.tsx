@@ -39,18 +39,22 @@ function buildGameMarkdown(game: Game): string {
   lines.push("");
 
   // Quarter scores table
-  const hasOT = game.home_ot1 !== null;
+  const otPeriods: { home: number | null; visitor: number | null }[] = [];
+  if (game.home_ot1 !== null)
+    otPeriods.push({ home: game.home_ot1, visitor: game.visitor_ot1 });
+  if (game.home_ot2 !== null)
+    otPeriods.push({ home: game.home_ot2, visitor: game.visitor_ot2 });
+  if (game.home_ot3 !== null)
+    otPeriods.push({ home: game.home_ot3, visitor: game.visitor_ot3 });
+
   const headers = ["Team", "Q1", "Q2", "Q3", "Q4"];
-  const separator = ["-", "-", "-", "-", "-"];
-  if (hasOT) {
-    headers.push("OT");
-    separator.push("-");
-  }
+  otPeriods.forEach((_, i) =>
+    headers.push(otPeriods.length === 1 ? "OT" : `OT${i + 1}`),
+  );
   headers.push("Total");
-  separator.push("-");
 
   lines.push(`| ${headers.join(" | ")} |`);
-  lines.push(`| ${separator.map(() => "---").join(" | ")} |`);
+  lines.push(`| ${headers.map(() => "---").join(" | ")} |`);
 
   const visitorRow = [
     `**${visitor.abbreviation}**`,
@@ -59,7 +63,7 @@ function buildGameMarkdown(game: Game): string {
     str(game.visitor_q3),
     str(game.visitor_q4),
   ];
-  if (hasOT) visitorRow.push(str(game.visitor_ot1));
+  otPeriods.forEach((ot) => visitorRow.push(str(ot.visitor)));
   visitorRow.push(`**${game.visitor_team_score}**`);
 
   const homeRow = [
@@ -69,7 +73,7 @@ function buildGameMarkdown(game: Game): string {
     str(game.home_q3),
     str(game.home_q4),
   ];
-  if (hasOT) homeRow.push(str(game.home_ot1));
+  otPeriods.forEach((ot) => homeRow.push(str(ot.home)));
   homeRow.push(`**${game.home_team_score}**`);
 
   lines.push(`| ${visitorRow.join(" | ")} |`);
