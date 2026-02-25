@@ -7,11 +7,17 @@ export function getGameStatus(status: string, period: number): GameStatus {
 }
 
 function getEasternDate(): Date {
-  const now = new Date();
-  const eastern = new Date(
-    now.toLocaleString("en-US", { timeZone: "America/New_York" }),
-  );
-  return eastern;
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const parts = formatter.formatToParts(new Date());
+  const year = Number(parts.find((p) => p.type === "year")!.value);
+  const month = Number(parts.find((p) => p.type === "month")!.value) - 1;
+  const day = Number(parts.find((p) => p.type === "day")!.value);
+  return new Date(year, month, day);
 }
 
 export function formatDate(date: Date): string {
@@ -65,14 +71,11 @@ export function formatGameSubtitle(
   if (gameStatus === "scheduled") {
     const date = new Date(status);
     if (!isNaN(date.getTime())) {
-      const year = date.getFullYear();
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const day = String(date.getDate()).padStart(2, "0");
       let hours = date.getHours();
       const minutes = String(date.getMinutes()).padStart(2, "0");
       const ampm = hours >= 12 ? "PM" : "AM";
       hours = hours % 12 || 12;
-      return `${year}-${month}-${day} ${hours}:${minutes} ${ampm}`;
+      return `${formatDate(date)} ${hours}:${minutes} ${ampm}`;
     }
   }
   return status;
